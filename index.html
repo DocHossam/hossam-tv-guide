@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل حسام للتلفزيون والأفلام</title>
+<style>
+:root{--bg:#0b0e14;--card:#151a24;--card2:#1c2331;--ink:#f2f4f8;--muted:#9aa7ba;--accent:#e8b33d;--accent2:#2ea6ff;--line:#262f42}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+header{position:sticky;top:0;z-index:20;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:22px}h1 span{color:var(--accent)}
+.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tab{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
+.tab.on{background:var(--accent);color:#141414;border-color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 60px}
+.search{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px;scrollbar-width:none}
+.chip{white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:14px}
+.chip.on{background:var(--accent2);border-color:var(--accent2);color:#fff;font-weight:700}
+.ch{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin-bottom:10px;cursor:pointer}
+.ch-head{display:flex;align-items:center;gap:12px}
+.ch img{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:10px;padding:3px}
+.ch-name{font-weight:800;font-size:16px}
+.badge{font-size:11px;background:var(--card2);color:var(--muted);border-radius:6px;padding:2px 7px}
+.now{margin-top:9px;font-size:15px}.now b{color:var(--accent)}
+.next{color:var(--muted);font-size:13.5px;margin-top:3px}
+.bar{height:5px;background:var(--card2);border-radius:3px;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.sched{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.ch.open .sched{display:block}
+.sched div{display:flex;gap:12px;padding:6px 0;font-size:14px;border-bottom:1px dashed #20293b}
+.sched time{color:var(--accent2);font-weight:700;min-width:52px;direction:ltr;text-align:left}
+.sched .live{color:var(--accent);font-weight:700}
+.more{width:100%;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+.hero{position:relative;border-radius:20px;overflow:hidden;min-height:300px;background:#000;margin-bottom:18px}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.hero .info{position:absolute;inset:auto 0 0 0;padding:60px 20px 18px;background:linear-gradient(transparent,rgba(0,0,0,.92))}
+.hero h2{margin:0 0 6px;font-size:30px;direction:ltr;text-align:right}
+.meta{color:#d7dee9;font-size:14px}.meta b{color:var(--accent)}
+.hero p{color:#c3ccd9;font-size:14px;line-height:1.6;max-height:66px;overflow:hidden;margin:8px 0 0}
+.dots{position:absolute;top:14px;inset-inline-start:16px;display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
+.dots i.on{background:var(--accent)}
+h3.sec{font-size:19px;margin:22px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.mv{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer}
+.mv img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#222}
+.mv .p{padding:10px 12px}
+.mv .t{font-weight:700;font-size:14.5px;direction:ltr;text-align:right;line-height:1.35;min-height:40px}
+.mv .m{color:var(--muted);font-size:12.5px;margin-top:4px}
+.mv .m b{color:var(--accent)}
+.overlay{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);overflow:auto}
+.overlay.on{display:block}
+.sheet{max-width:760px;margin:4vh auto;background:var(--card);border-radius:22px;overflow:hidden}
+.sheet img.bg{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
+.sheet .p{padding:20px}
+.sheet h2{margin:0 0 6px;direction:ltr;text-align:right}
+.sheet p{line-height:1.75;color:#d7dee9}
+.close{width:100%;padding:14px;background:var(--accent);border:0;font-size:16px;font-weight:800;cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media(max-width:560px){.hero{min-height:240px}.hero h2{font-size:23px}.grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📺 دليل <span>حسام</span> للتلفزيون والأفلام</h1>
+  <div class="sub" id="updated">بيحمّل…</div>
+  <div class="tabs">
+    <button class="tab on" id="tabEpg">دليل القنوات</button>
+    <button class="tab" id="tabMovies">أفلام مترشحة 🎬</button>
+  </div>
+</header>
+<main>
+  <section id="epgSec">
+    <input class="search" id="q" type="search" placeholder="دوّر على قناة… (مثال: beIN، CBC، MBC)">
+    <div class="chips" id="groupChips"></div>
+    <div id="chList"><div class="empty">بيحمّل الدليل…</div></div>
+    <button class="more" id="moreBtn" style="display:none">اعرض قنوات أكتر</button>
+  </section>
+  <section id="moviesSec" style="display:none">
+    <div class="hero" id="hero"></div>
+    <h3 class="sec">⭐ الأعلى تقييمًا</h3>
+    <div class="chips" id="genreChips"></div>
+    <div class="grid" id="movieGrid"></div>
+  </section>
+</main>
+<footer>المواعيد بتوقيت القاهرة · الدليل بيتحدث كل يوم الصبح · ترشيحات الأفلام للاكتشاف بس</footer>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const fmtT=epochMin=>new Date(epochMin*60000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'});
+const cleanName=n=>n.replace(/_DIGITAL_Mono|_Digital_Mono|_Mono/g,'').replace(/_/g,' ').replace(/^(ar|en): /,'').trim();
+let EPG=null,MOVIES=[],group='الكل',shown=60,genre='الكل',heroIdx=0,heroTimer=null;
+
+function nowNext(ch){
+  const now=Date.now()/60000;let cur=null,nxt=null;
+  for(const p of ch[3]){ if(p[0]<=now&&now<p[0]+p[1])cur=p; else if(p[0]>now){nxt=p;break;} }
+  return{cur,nxt,now};
+}
+function renderChannels(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=EPG.channels.filter(c=>(group==='الكل'||c[1]===group)&&(!q||cleanName(c[0]).toLowerCase().includes(q)||c[0].toLowerCase().includes(q)));
+  const slice=list.slice(0,shown);
+  $('chList').innerHTML=slice.length?slice.map(c=>{
+    const{cur,nxt,now}=nowNext(c);
+    const pct=cur?Math.min(100,Math.max(0,(now-cur[0])/cur[1]*100)):0;
+    const today=c[3].filter(p=>p[0]+p[1]>now-180&&p[0]<now+1440).slice(0,30);
+    return `<div class="ch" onclick="this.classList.toggle('open')">
+      <div class="ch-head">${c[2]?`<img loading="lazy" src="${c[2]}" onerror="this.remove()">`:''}
+      <div><div class="ch-name" dir="auto">${cleanName(c[0])}</div><span class="badge">${c[1]}</span></div></div>
+      ${cur?`<div class="now">🔴 شغال دلوقتي: <b>${cur[2]}</b> <span class="next">(${fmtT(cur[0])} – ${fmtT(cur[0]+cur[1])})</span></div><div class="bar"><i style="width:${pct}%"></i></div>`:'<div class="now next">مفيش برنامج مسجل دلوقتي</div>'}
+      ${nxt?`<div class="next">اللي بعده ${fmtT(nxt[0])}: ${nxt[2]}</div>`:''}
+      <div class="sched">${today.map(p=>`<div class="${cur&&p[0]===cur[0]?'live':''}"><time>${fmtT(p[0])}</time><span>${p[2]}</span></div>`).join('')||'<div>مفيش جدول متاح</div>'}</div>
+    </div>`}).join(''):'<div class="empty">مفيش قناة بالاسم ده</div>';
+  $('moreBtn').style.display=list.length>shown?'block':'none';
+  $('moreBtn').textContent=`اعرض قنوات أكتر (${list.length-shown} باقية)`;
+}
+function renderHero(){
+  const top=[...MOVIES].sort((a,b)=>(parseFloat(b.rating)||0)-(parseFloat(a.rating)||0)).slice(0,8);
+  const m=top[heroIdx%top.length];if(!m)return;
+  $('hero').innerHTML=`<img class="bg" src="${m.background||m.poster}">
+    <div class="dots">${top.map((_,i)=>`<i class="${i===heroIdx%top.length?'on':''}"></i>`).join('')}</div>
+    <div class="info"><h2>${m.name}</h2>
+    <div class="meta"><b>★ ${m.rating||'—'}</b> · ${m.year} · ${m.genres.join('، ')}</div>
+    <p>${m.description||''}</p></div>`;
+  $('hero').onclick=()=>openMovie(m);
+}
+function renderMovies(){
+  const list=[...MOVIES].filter(m=>genre==='الكل'||m.genres.includes(genre))
+    .sort((a,b)=>(parseFloat(b.rating)||0)-(parseFloat(a.rating)||0));
+  $('movieGrid').innerHTML=list.map((m,i)=>`<div class="mv" data-i="${MOVIES.indexOf(m)}">
+    <img loading="lazy" src="${m.background||m.poster}" onerror="this.src='${m.poster}'">
+    <div class="p"><div class="t">${m.name}</div>
+    <div class="m"><b>★ ${m.rating||'—'}</b> · ${m.year}<br>${m.genres.slice(0,2).join('، ')}</div></div></div>`).join('')
+    ||'<div class="empty">مفيش أفلام في النوع ده</div>';
+  document.querySelectorAll('.mv').forEach(el=>el.onclick=()=>openMovie(MOVIES[+el.dataset.i]));
+}
+function openMovie(m){
+  $('sheet').innerHTML=`<img class="bg" src="${m.background||m.poster}"><div class="p">
+    <h2>${m.name}</h2>
+    <div class="meta"><b>★ IMDb ${m.rating||'—'}</b> · ${m.year} · ${m.genres.join('، ')}${m.runtime?' · '+m.runtime:''}</div>
+    <p>${m.description||'مفيش وصف متاح.'}</p>
+    ${m.cast.length?`<p class="meta">بطولة: <span dir="ltr">${m.cast.join('، ')}</span></p>`:''}
+    </div><button class="close" onclick="document.getElementById('overlay').classList.remove('on')">اقفل</button>`;
+  $('overlay').classList.add('on');
+}
+$('overlay').onclick=e=>{if(e.target.id==='overlay')$('overlay').classList.remove('on')};
+function showTab(movies){
+  $('epgSec').style.display=movies?'none':'block';
+  $('moviesSec').style.display=movies?'block':'none';
+  $('tabEpg').classList.toggle('on',!movies);
+  $('tabMovies').classList.toggle('on',movies);
+  clearInterval(heroTimer);
+  if(movies){renderHero();heroTimer=setInterval(()=>{heroIdx++;renderHero()},6000);}
+}
+$('tabEpg').onclick=()=>showTab(false);
+$('tabMovies').onclick=()=>showTab(true);
+$('q').oninput=()=>{shown=60;renderChannels()};
+$('moreBtn').onclick=()=>{shown+=80;renderChannels()};
+
+Promise.all([fetch('epg.json').then(r=>r.json()),fetch('movies.json').then(r=>r.json())]).then(([epg,mv])=>{
+  EPG=epg;MOVIES=mv.movies;
+  const d=new Date(epg.generated*1000).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+  $('updated').textContent=`${epg.channels.length} قناة · آخر تحديث ${d} بتوقيت القاهرة`;
+  $('groupChips').innerHTML=['الكل','beIN','عربي'].map(g=>`<button class="chip ${g===group?'on':''}" data-g="${g}">${g==='الكل'?'كل القنوات':g}</button>`).join('');
+  document.querySelectorAll('#groupChips .chip').forEach(el=>el.onclick=()=>{
+    group=el.dataset.g;shown=60;
+    document.querySelectorAll('#groupChips .chip').forEach(x=>x.classList.toggle('on',x===el));
+    renderChannels();});
+  const genres=['الكل',...new Set(MOVIES.flatMap(m=>m.genres))].slice(0,14);
+  $('genreChips').innerHTML=genres.map(g=>`<button class="chip ${g===genre?'on':''}" data-g="${g}">${g}</button>`).join('');
+  document.querySelectorAll('#genreChips .chip').forEach(el=>el.onclick=()=>{
+    genre=el.dataset.g;
+    document.querySelectorAll('#genreChips .chip').forEach(x=>x.classList.toggle('on',x===el));
+    renderMovies();});
+  renderChannels();renderMovies();
+  setInterval(renderChannels,5*60*1000);
+}).catch(e=>{$('chList').innerHTML='<div class="empty">حصلت مشكلة في تحميل الدليل، جرّب تحدّث الصفحة</div>'});
+</script>
+</body>
+</html>
