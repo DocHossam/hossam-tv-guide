@@ -48,6 +48,8 @@ h3.sec{font-size:19px;margin:22px 0 12px}
 .mv img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#222}
 .mv .p{padding:10px 12px}
 .mv .t{font-weight:700;font-size:14.5px;direction:ltr;text-align:right;line-height:1.35;min-height:40px}
+.mv .t.ar{direction:rtl;text-align:right;font-size:16px}
+.orig{color:var(--muted);font-size:13px;direction:ltr;text-align:right}
 .mv .m{color:var(--muted);font-size:12.5px;margin-top:4px}
 .mv .m b{color:var(--accent)}
 .overlay{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);overflow:auto}
@@ -56,6 +58,7 @@ h3.sec{font-size:19px;margin:22px 0 12px}
 .sheet img.bg{width:100%;aspect-ratio:16/8;object-fit:cover;display:block}
 .sheet .p{padding:20px}
 .sheet h2{margin:0 0 6px;direction:ltr;text-align:right}
+.sheet h2.ar{direction:rtl;text-align:right}
 .sheet p{line-height:1.75;color:#d7dee9}
 .close{width:100%;padding:14px;background:var(--accent);border:0;font-size:16px;font-weight:800;cursor:pointer}
 .empty{color:var(--muted);text-align:center;padding:40px 0}
@@ -81,6 +84,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
   </section>
   <section id="moviesSec" style="display:none">
     <div class="hero" id="hero"></div>
+    <h3 class="sec">🎬 أفلام عربي مختارة</h3>
+    <div class="grid" id="arabicGrid"></div>
     <h3 class="sec">⭐ الأعلى تقييمًا</h3>
     <div class="chips" id="genreChips"></div>
     <div class="grid" id="movieGrid"></div>
@@ -92,7 +97,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 const $=id=>document.getElementById(id);
 const fmtT=epochMin=>new Date(epochMin*60000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'});
 const cleanName=n=>n.replace(/_DIGITAL_Mono|_Digital_Mono|_Mono/g,'').replace(/_/g,' ').replace(/^(ar|en): /,'').trim();
-let EPG=null,MOVIES=[],group='الكل',shown=60,genre='الكل',heroIdx=0,heroTimer=null;
+let EPG=null,MOVIES=[],ARABIC=[],group='الكل',shown=60,genre='الكل',heroIdx=0,heroTimer=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function nowNext(ch){
   const now=Date.now()/60000;let cur=null,nxt=null;
@@ -127,22 +133,32 @@ function renderHero(){
     <p>${m.description||''}</p></div>`;
   $('hero').onclick=()=>openMovie(m);
 }
+function movieCard(m){
+  return `<div class="mv">
+    <img loading="lazy" src="${esc(m.background||m.poster||'')}" onerror="this.onerror=null;this.src='${esc(m.poster||'')}'">
+    <div class="p"><div class="t${m.arabic?' ar':''}">${esc(m.name)}</div>
+    <div class="m"><b>★ ${esc(m.rating||'—')}</b> · ${esc(m.year||'')}<br>${esc((m.genres||[]).slice(0,2).join('، '))}</div></div></div>`;
+}
+function renderArabic(){
+  const list=[...ARABIC].sort((a,b)=>(parseFloat(b.rating)||0)-(parseFloat(a.rating)||0));
+  $('arabicGrid').innerHTML=list.map(movieCard).join('')
+    ||'<div class="empty">مفيش أفلام عربي متاحة دلوقتي</div>';
+  [...$('arabicGrid').children].forEach((el,i)=>{if(list[i])el.onclick=()=>openMovie(list[i]);});
+}
 function renderMovies(){
-  const list=[...MOVIES].filter(m=>genre==='الكل'||m.genres.includes(genre))
+  const list=[...MOVIES].filter(m=>genre==='الكل'||(m.genres||[]).includes(genre))
     .sort((a,b)=>(parseFloat(b.rating)||0)-(parseFloat(a.rating)||0));
-  $('movieGrid').innerHTML=list.map((m,i)=>`<div class="mv" data-i="${MOVIES.indexOf(m)}">
-    <img loading="lazy" src="${m.background||m.poster}" onerror="this.src='${m.poster}'">
-    <div class="p"><div class="t">${m.name}</div>
-    <div class="m"><b>★ ${m.rating||'—'}</b> · ${m.year}<br>${m.genres.slice(0,2).join('، ')}</div></div></div>`).join('')
+  $('movieGrid').innerHTML=list.map(movieCard).join('')
     ||'<div class="empty">مفيش أفلام في النوع ده</div>';
-  document.querySelectorAll('.mv').forEach(el=>el.onclick=()=>openMovie(MOVIES[+el.dataset.i]));
+  [...$('movieGrid').children].forEach((el,i)=>{if(list[i])el.onclick=()=>openMovie(list[i]);});
 }
 function openMovie(m){
-  $('sheet').innerHTML=`<img class="bg" src="${m.background||m.poster}"><div class="p">
-    <h2>${m.name}</h2>
-    <div class="meta"><b>★ IMDb ${m.rating||'—'}</b> · ${m.year} · ${m.genres.join('، ')}${m.runtime?' · '+m.runtime:''}</div>
-    <p>${m.description||'مفيش وصف متاح.'}</p>
-    ${m.cast.length?`<p class="meta">بطولة: <span dir="ltr">${m.cast.join('، ')}</span></p>`:''}
+  $('sheet').innerHTML=`<img class="bg" src="${esc(m.background||m.poster||'')}"><div class="p">
+    <h2 class="${m.arabic?'ar':''}">${esc(m.name)}</h2>
+    ${m.original?`<div class="orig">${esc(m.original)}</div>`:''}
+    <div class="meta"><b>★ IMDb ${esc(m.rating||'—')}</b> · ${esc(m.year||'')} · ${esc((m.genres||[]).join('، '))}${m.runtime?' · '+esc(m.runtime):''}</div>
+    <p>${esc(m.description||'مفيش وصف متاح.')}</p>
+    ${(m.cast||[]).length?`<p class="meta">بطولة: <span dir="ltr">${esc(m.cast.join('، '))}</span></p>`:''}
     </div><button class="close" onclick="document.getElementById('overlay').classList.remove('on')">اقفل</button>`;
   $('overlay').classList.add('on');
 }
@@ -161,7 +177,7 @@ $('q').oninput=()=>{shown=60;renderChannels()};
 $('moreBtn').onclick=()=>{shown+=80;renderChannels()};
 
 Promise.all([fetch('epg.json').then(r=>r.json()),fetch('movies.json').then(r=>r.json())]).then(([epg,mv])=>{
-  EPG=epg;MOVIES=mv.movies;
+  EPG=epg;MOVIES=mv.movies||[];ARABIC=mv.arabic_movies||[];
   const d=new Date(epg.generated*1000).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   $('updated').textContent=`${epg.channels.length} قناة · آخر تحديث ${d} بتوقيت القاهرة`;
   $('groupChips').innerHTML=['الكل','beIN','عربي'].map(g=>`<button class="chip ${g===group?'on':''}" data-g="${g}">${g==='الكل'?'كل القنوات':g}</button>`).join('');
@@ -175,7 +191,7 @@ Promise.all([fetch('epg.json').then(r=>r.json()),fetch('movies.json').then(r=>r.
     genre=el.dataset.g;
     document.querySelectorAll('#genreChips .chip').forEach(x=>x.classList.toggle('on',x===el));
     renderMovies();});
-  renderChannels();renderMovies();
+  renderChannels();renderArabic();renderMovies();
   setInterval(renderChannels,5*60*1000);
 }).catch(e=>{$('chList').innerHTML='<div class="empty">حصلت مشكلة في تحميل الدليل، جرّب تحدّث الصفحة</div>'});
 </script>
