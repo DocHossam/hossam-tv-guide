@@ -52,6 +52,11 @@ h3.sec{font-size:19px;margin:22px 0 12px}
 .orig{color:var(--muted);font-size:13px;direction:ltr;text-align:right}
 .mv .m{color:var(--muted);font-size:12.5px;margin-top:4px}
 .mv .m b{color:var(--accent)}
+.air{margin-top:7px;font-size:13px;color:#d7dee9;line-height:1.55}
+.air b{color:var(--accent2)}
+.air .live{color:#ff5a5a;font-weight:800}
+.air .today{color:var(--accent);font-weight:800}
+.noimg{width:100%;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1c2331,#262f42);font-size:40px}
 .overlay{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);overflow:auto}
 .overlay.on{display:block}
 .sheet{max-width:760px;margin:4vh auto;background:var(--card);border-radius:22px;overflow:hidden}
@@ -71,12 +76,18 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
   <h1>📺 دليل <span>حسام</span> للتلفزيون والأفلام</h1>
   <div class="sub" id="updated">بيحمّل…</div>
   <div class="tabs">
-    <button class="tab on" id="tabEpg">دليل القنوات</button>
-    <button class="tab" id="tabMovies">أفلام مترشحة 🎬</button>
+    <button class="tab on" id="tabWeek">🎬 أفلام الأسبوع</button>
+    <button class="tab" id="tabMovies">أفلام مترشحة ⭐</button>
+    <button class="tab" id="tabEpg">دليل القنوات</button>
   </div>
 </header>
 <main>
-  <section id="epgSec">
+  <section id="weekSec">
+    <div class="sub" style="margin-bottom:4px">أفلام قنوات الأفلام في الأيام الجاية، مرتّبة من الأعلى تقييمًا — عشان تفتح التلفزيون على حاجة تستاهل.</div>
+    <div class="chips" id="weekChips"></div>
+    <div class="grid" id="weekGrid"><div class="empty">بيحمّل أفلام الأسبوع…</div></div>
+  </section>
+  <section id="epgSec" style="display:none">
     <input class="search" id="q" type="search" placeholder="دوّر على قناة… (مثال: beIN، CBC، MBC)">
     <div class="chips" id="groupChips"></div>
     <div id="chList"><div class="empty">بيحمّل الدليل…</div></div>
@@ -97,7 +108,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
 const $=id=>document.getElementById(id);
 const fmtT=epochMin=>new Date(epochMin*60000).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:'Africa/Cairo'});
 const cleanName=n=>n.replace(/_DIGITAL_Mono|_Digital_Mono|_Mono/g,'').replace(/_/g,' ').replace(/^(ar|en): /,'').trim();
-let EPG=null,MOVIES=[],ARABIC=[],group='الكل',shown=60,genre='الكل',heroIdx=0,heroTimer=null;
+let EPG=null,MOVIES=[],ARABIC=[],WEEK=[],group='الكل',shown=60,genre='الكل',heroIdx=0,heroTimer=null,weekFilter='الكل';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function nowNext(ch){
@@ -152,32 +163,81 @@ function renderMovies(){
     ||'<div class="empty">مفيش أفلام في النوع ده</div>';
   [...$('movieGrid').children].forEach((el,i)=>{if(list[i])el.onclick=()=>openMovie(list[i]);});
 }
-function openMovie(m){
+
+const dayLabel=min=>{
+  const d=new Date(min*60000),now=new Date();
+  const cairo=x=>x.toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+  if(cairo(d)===cairo(now))return 'انهارده';
+  if(cairo(d)===cairo(new Date(now.getTime()+864e5)))return 'بكره';
+  return d.toLocaleDateString('ar-EG',{weekday:'long',timeZone:'Africa/Cairo'});
+};
+function nextAiring(m){
+  const now=Date.now()/60000;
+  return m.airings.find(a=>a[0]+a[1]>now)||m.airings[0];
+}
+function airingLine(a){
+  const now=Date.now()/60000,live=a[0]<=now&&now<a[0]+a[1];
+  const day=dayLabel(a[0]);
+  return `${live?'<span class="live">🔴 بيتعرض دلوقتي</span> · ':''}<span class="${day==='انهارده'?'today':''}">${day}</span> ${fmtT(a[0])} على <b>${esc(cleanName(a[2]))}</b>`;
+}
+function weekCard(m){
+  const a=nextAiring(m),extra=m.airings.length-1;
+  const img=(m.background||m.poster)
+    ?`<img loading="lazy" src="${esc(m.background||m.poster)}" onerror="this.onerror=null;this.src='${esc(m.poster||'')}'">`
+    :'<div class="noimg">🎬</div>';
+  return `<div class="mv">${img}
+    <div class="p"><div class="t${m.arabic?' ar':''}">${esc(m.name)}</div>
+    ${m.original?`<div class="orig">${esc(m.original)}</div>`:''}
+    <div class="m"><b>★ ${esc(m.rating||'—')}</b> · ${esc(m.year||'')}${(m.genres||[]).length?'<br>'+esc(m.genres.slice(0,2).join('، ')):''}</div>
+    <div class="air">${airingLine(a)}${extra>0?`<br><span class="next">+ ${extra} إعادة تانية</span>`:''}</div></div></div>`;
+}
+function renderWeek(){
+  const now=Date.now()/60000;
+  const cairoDay=min=>new Date(min*60000).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+  const today=cairoDay(now);
+  const list=WEEK.filter(m=>m.airings.some(a=>a[0]+a[1]>now)).filter(m=>{
+    if(weekFilter==='دلوقتي')return m.airings.some(a=>a[0]<=now&&now<a[0]+a[1]);
+    if(weekFilter==='انهارده')return m.airings.some(a=>a[0]+a[1]>now&&cairoDay(a[0])===today);
+    if(weekFilter==='عربي')return m.arabic;
+    if(weekFilter==='أجنبي')return !m.arabic;
+    return true;
+  }).sort((a,b)=>((parseFloat(b.rating)||0)-(parseFloat(a.rating)||0))||(nextAiring(a)[0]-nextAiring(b)[0]));
+  $('weekGrid').innerHTML=list.map(weekCard).join('')
+    ||'<div class="empty">مفيش أفلام في الفلتر ده دلوقتي</div>';
+  [...$('weekGrid').children].forEach((el,i)=>{if(list[i])el.onclick=()=>openMovie(list[i],true);});
+}
+
+function openMovie(m,showAirings){
   $('sheet').innerHTML=`<img class="bg" src="${esc(m.background||m.poster||'')}"><div class="p">
     <h2 class="${m.arabic?'ar':''}">${esc(m.name)}</h2>
     ${m.original?`<div class="orig">${esc(m.original)}</div>`:''}
     <div class="meta"><b>★ IMDb ${esc(m.rating||'—')}</b> · ${esc(m.year||'')} · ${esc((m.genres||[]).join('، '))}${m.runtime?' · '+esc(m.runtime):''}</div>
     <p>${esc(m.description||'مفيش وصف متاح.')}</p>
     ${(m.cast||[]).length?`<p class="meta">بطولة: <span dir="ltr">${esc(m.cast.join('، '))}</span></p>`:''}
+    ${showAirings&&m.airings?`<h3 class="sec">📺 مواعيد العرض</h3>${m.airings.map(a=>`<div class="air">${airingLine(a)} <span class="next">(${fmtT(a[0])} – ${fmtT(a[0]+a[1])})</span></div>`).join('')}`:''}
     </div><button class="close" onclick="document.getElementById('overlay').classList.remove('on')">اقفل</button>`;
   $('overlay').classList.add('on');
 }
 $('overlay').onclick=e=>{if(e.target.id==='overlay')$('overlay').classList.remove('on')};
-function showTab(movies){
-  $('epgSec').style.display=movies?'none':'block';
-  $('moviesSec').style.display=movies?'block':'none';
-  $('tabEpg').classList.toggle('on',!movies);
-  $('tabMovies').classList.toggle('on',movies);
+function showTab(which){
+  $('weekSec').style.display=which==='week'?'block':'none';
+  $('moviesSec').style.display=which==='movies'?'block':'none';
+  $('epgSec').style.display=which==='epg'?'block':'none';
+  $('tabWeek').classList.toggle('on',which==='week');
+  $('tabMovies').classList.toggle('on',which==='movies');
+  $('tabEpg').classList.toggle('on',which==='epg');
   clearInterval(heroTimer);
-  if(movies){renderHero();heroTimer=setInterval(()=>{heroIdx++;renderHero()},6000);}
+  if(which==='movies'){renderHero();heroTimer=setInterval(()=>{heroIdx++;renderHero()},6000);}
+  if(which==='week')renderWeek();
 }
-$('tabEpg').onclick=()=>showTab(false);
-$('tabMovies').onclick=()=>showTab(true);
+$('tabWeek').onclick=()=>showTab('week');
+$('tabEpg').onclick=()=>showTab('epg');
+$('tabMovies').onclick=()=>showTab('movies');
 $('q').oninput=()=>{shown=60;renderChannels()};
 $('moreBtn').onclick=()=>{shown+=80;renderChannels()};
 
 Promise.all([fetch('epg.json').then(r=>r.json()),fetch('movies.json').then(r=>r.json())]).then(([epg,mv])=>{
-  EPG=epg;MOVIES=mv.movies||[];ARABIC=mv.arabic_movies||[];
+  EPG=epg;MOVIES=mv.movies||[];ARABIC=mv.arabic_movies||[];WEEK=mv.broadcast_movies||[];
   const d=new Date(epg.generated*1000).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   $('updated').textContent=`${epg.channels.length} قناة · آخر تحديث ${d} بتوقيت القاهرة`;
   $('groupChips').innerHTML=['الكل','beIN','عربي'].map(g=>`<button class="chip ${g===group?'on':''}" data-g="${g}">${g==='الكل'?'كل القنوات':g}</button>`).join('');
@@ -191,7 +251,12 @@ Promise.all([fetch('epg.json').then(r=>r.json()),fetch('movies.json').then(r=>r.
     genre=el.dataset.g;
     document.querySelectorAll('#genreChips .chip').forEach(x=>x.classList.toggle('on',x===el));
     renderMovies();});
-  renderChannels();renderArabic();renderMovies();
+  $('weekChips').innerHTML=['الكل','دلوقتي','انهارده','عربي','أجنبي'].map(g=>`<button class="chip ${g===weekFilter?'on':''}" data-g="${g}">${g==='الكل'?'كل أفلام الأسبوع':g==='دلوقتي'?'🔴 بيتعرض دلوقتي':g}</button>`).join('');
+  document.querySelectorAll('#weekChips .chip').forEach(el=>el.onclick=()=>{
+    weekFilter=el.dataset.g;
+    document.querySelectorAll('#weekChips .chip').forEach(x=>x.classList.toggle('on',x===el));
+    renderWeek();});
+  renderChannels();renderArabic();renderMovies();renderWeek();
   setInterval(renderChannels,5*60*1000);
 }).catch(e=>{$('chList').innerHTML='<div class="empty">حصلت مشكلة في تحميل الدليل، جرّب تحدّث الصفحة</div>'});
 </script>
