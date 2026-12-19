@@ -240,7 +240,7 @@ Promise.all([fetch('epg.json').then(r=>r.json()),fetch('movies.json').then(r=>r.
   EPG=epg;MOVIES=mv.movies||[];ARABIC=mv.arabic_movies||[];WEEK=mv.broadcast_movies||[];
   const d=new Date(epg.generated*1000).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
   $('updated').textContent=`${epg.channels.length} قناة · آخر تحديث ${d} بتوقيت القاهرة`;
-  $('groupChips').innerHTML=['الكل','beIN','عربي'].map(g=>`<button class="chip ${g===group?'on':''}" data-g="${g}">${g==='الكل'?'كل القنوات':g}</button>`).join('');
+  $('groupChips').innerHTML=['الكل','beIN','OSN','عربي'].map(g=>`<button class="chip ${g===group?'on':''}" data-g="${g}">${g==='الكل'?'كل القنوات':g}</button>`).join('');
   document.querySelectorAll('#groupChips .chip').forEach(el=>el.onclick=()=>{
     group=el.dataset.g;shown=60;
     document.querySelectorAll('#groupChips .chip').forEach(x=>x.classList.toggle('on',x===el));
